@@ -1,0 +1,37 @@
+name: BrowserStack Selenium Tests
+
+# Run on pushes and PRs to main, plus an on-demand manual trigger.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  browserstack-tests:
+    runs-on: ubuntu-latest
+
+    env:
+      # Credentials come from repo secrets — never commit these.
+      # Settings > Secrets and variables > Actions > New repository secret
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+      # Surfaced in browserstack.yml's buildIdentifier so each run is distinct.
+      BUILD_NUMBER: ${{ github.run_number }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests on BrowserStack
+        run: npm test

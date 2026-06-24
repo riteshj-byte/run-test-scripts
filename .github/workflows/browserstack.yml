@@ -1,4 +1,4 @@
-name: BrowserStack Selenium Tests
+name: BrowserStack API Tests
 
 # Run on pushes and PRs to main, plus an on-demand manual trigger.
 on:
@@ -33,5 +33,5 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests on BrowserStack
-        run: npm test
+      - name: Run API tests on BrowserStack Test Observability
+        run: npm run bs:test

@@ -1,5 +1,6 @@
 node_modules/
 package-lock.json.bak
 log/
+reports/
 *.log
 .DS_Store

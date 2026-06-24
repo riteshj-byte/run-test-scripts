@@ -1,47 +1,40 @@
 # =============================================================================
-# BrowserStack SDK configuration
-# Docs: https://www.browserstack.com/docs/automate/selenium/sdk-config-options
+# BrowserStack SDK configuration — API tests (Test Observability)
+# Docs: https://www.browserstack.com/docs/test-observability
 #
-# Credentials are read from the environment (BROWSERSTACK_USERNAME /
-# BROWSERSTACK_ACCESS_KEY) so nothing secret lives in this file. You CAN set
-# them here for local runs, but prefer env vars — especially in CI.
+# These are API tests (Jest + Pactum), so there is NO browser/OS matrix — the
+# SDK is used purely to push results to Test Observability. Credentials are
+# read from the environment (BROWSERSTACK_USERNAME / BROWSERSTACK_ACCESS_KEY)
+# so nothing secret lives in this file. Mirrors the reference suite's
+# browserstack.yml.sample.
 # =============================================================================
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
 
-# The set of browser/OS combinations to run against. Each entry becomes one
-# parallel session. The SDK fans your test suite out across all of them.
-platforms:
-  - os: Windows
-    osVersion: "11"
-    browserName: Chrome
-    browserVersion: latest
-  - os: Windows
-    osVersion: "11"
-    browserName: Edge
-    browserVersion: latest
-  - os: OS X
-    osVersion: Sonoma
-    browserName: Safari
-    browserVersion: latest
-
-# Max number of sessions to run concurrently. Keep this <= your plan's
-# parallel limit, otherwise extra sessions queue.
+# Number of Jest workers' worth of sessions to allow concurrently.
 parallelsPerPlatform: 1
 
 # ---- BrowserStack Local -----------------------------------------------------
-# Set to true only if you are testing a site that is not publicly reachable
-# (localhost, staging behind a firewall). Our sample hits a public URL, so off.
+# Set to true only if the API under test is not publicly reachable. The demo
+# hits a public API, so off.
 browserstackLocal: false
 
 # ---- Reporting / observability ---------------------------------------------
-# Test Observability gives you rich dashboards, flaky-test detection, and
-# history. Free to enable; recommended.
+# Push rich test results, history and flaky-test detection to Test
+# Observability. This is the whole point of running through the SDK here.
 testObservability: true
+# These are not Automate (browser) sessions.
+browserstackAutomation: false
+# Self-healing is a Selenium feature — there is no WebDriver session in API
+# tests, so disable it. Left on, the SDK's BrowserstackHealing.init blocks on a
+# network call and times out, leaving Jest stuck at "0 of 1 total".
+selfHeal: false
 
-# Names that show up on the BrowserStack dashboard so you can find this run.
-projectName: BrowserStack SDK Demo
-buildName: selenium-github-actions
+logLevel: info
+
+# Names that show up on the Test Observability dashboard.
+projectName: BrowserStack API Demo
+buildName: jest-pactum-github-actions
 # buildIdentifier keeps each CI run distinct. ${BUILD_NUMBER} is provided by
-# the GitHub Actions workflow below.
+# the GitHub Actions workflow.
 buildIdentifier: "#${BUILD_NUMBER}"
